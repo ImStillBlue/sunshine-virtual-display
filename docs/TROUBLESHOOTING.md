@@ -103,8 +103,7 @@ start: enabled before: DP-1 DP-2 DP-3
 start: primary before: DP-3
 start: launched krfb-virtualmonitor pid=NNNN (2560x1440)
 start: virtual output: Virtual-sunshine-vm
-start: added custom mode 2560x1440@144
-start: mode -> 2560x1440@144
+start: mode -> 2560x1440@143.91 (requested 2560x1440@144)
 start: disabled physical: output.DP-1.disable output.DP-2.disable output.DP-3.disable
 start: done
 ```
@@ -115,7 +114,10 @@ Failure modes:
 |---|---|---|
 | `virtual output never appeared` | `krfb-virtualmonitor` didn't create a display | Ensure `krfb` is installed and `$XDG_SESSION_TYPE` is `wayland` |
 | no lines at all | prep command not wired | Re-run `./install.sh`; check `global_prep_cmd` in `sunshine.conf` |
-| `mode set failed` | client asked for a mode KWin rejected | Non-fatal; stream continues at the compositor default |
+| `mode set failed` | client asked for a mode KWin rejected | Non-fatal, but KWin keeps the last mode saved for the display, so the picture can be the wrong shape (e.g. portrait on a landscape phone) |
+
+A width up to 7 px smaller than requested is normal: KWin rounds custom mode
+widths down to a multiple of 8 (`2244x1080` becomes `2240x1080`).
 
 ---
 

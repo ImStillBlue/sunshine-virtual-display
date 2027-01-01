@@ -95,11 +95,49 @@ echo "$NEWOUT" >"$STATE/vm.output"
 log "virtual output: $NEWOUT"
 
 # --- pin it to the exact client mode -------------------------------------------
-kscreen-doctor "output.$NEWOUT.addCustomMode.${W}.${H}.${FPS_MHZ}.full" >>"$LOG" 2>&1 \
-  && log "added custom mode ${W}x${H}@${FPS}" || log "custom-mode add skipped (may already exist)"
-if   kscreen-doctor "output.$NEWOUT.mode.${W}x${H}@${FPS}" >>"$LOG" 2>&1; then log "mode -> ${W}x${H}@${FPS}"
-elif kscreen-doctor "output.$NEWOUT.mode.${W}x${H}"        >>"$LOG" 2>&1; then log "mode -> ${W}x${H} (default fps)"
-else log "mode set failed; keeping compositor default"; fi
+# CVT timings (what KWin's custom modes use) round the width DOWN to a multiple
+# of 8 and the refresh slightly: asking for 2244x1080@120 yields 2240x1080@119.91.
+# So never set the mode by the requested name; look up the id KWin really has.
+# kscreen-doctor also exits 0 on "mode not found", and KWin then silently keeps
+# the last mode saved for this output (e.g. portrait), so verify the result too.
+modes() {
+  kso | awk -v out="$NEWOUT" '
+    /^Output:/ { on = ($3 == out) }
+    on && $1 == "Modes:" { for (i = 2; i <= NF; i++) print $i; exit }'
+}
+# print the id of the best mode; $1 = "fps" (needs ~FPS) or "any" (exact size, any Hz)
+find_mode() {
+  modes | LC_ALL=C awk -v W="$W" -v H="$H" -v FPS="$FPS" -v want="$1" '
+    { split($0, a, /[:x@]/); dw = W - a[2]; dr = FPS - a[4]; if (dr < 0) dr = -dr
+      if (a[3] + 0 != H + 0 || dw < 0 || dw > 7) next
+      if (want == "fps" ? dr > 1 : dw != 0) next
+      score = dw * 1000 + dr
+      if (best == "" || score < bests) { best = a[1]; bests = score } }
+    END { if (best != "") print best }'
+}
+current_mode() { modes | grep '\*' | sed 's/^[0-9]*://; s/[*!]//g'; }
+
+# reuse a mode KWin remembers from an earlier stream; only add one if missing
+MODE_ID="$(find_mode fps)"
+if [ -z "$MODE_ID" ]; then
+  kscreen-doctor "output.$NEWOUT.addCustomMode.${W}.${H}.${FPS_MHZ}.full" >>"$LOG" 2>&1
+  for _ in 1 2 3 4 5; do
+    MODE_ID="$(find_mode fps)"; [ -n "$MODE_ID" ] && break
+    sleep 0.2
+  done
+  [ -n "$MODE_ID" ] && log "added custom mode for ${W}x${H}@${FPS}"
+fi
+# fall back to krfb's own mode: right size, but usually 60 Hz
+[ -z "$MODE_ID" ] && MODE_ID="$(find_mode any)"
+
+[ -n "$MODE_ID" ] && kscreen-doctor "output.$NEWOUT.mode.$MODE_ID" >>"$LOG" 2>&1
+CUR="$(current_mode)"
+CURSIZE="${CUR%@*}"
+if [ "${CURSIZE#*x}" = "$H" ]; then
+  log "mode -> $CUR (requested ${W}x${H}@${FPS})"
+else
+  log "WARN: mode set failed; display is at ${CUR:-unknown}, requested ${W}x${H}@${FPS}"
+fi
 
 # --- apply any user extras (e.g. HiDPI scaling) --------------------------------
 if [ "${#EXTRA_VM_KSCREEN[@]}" -gt 0 ]; then
