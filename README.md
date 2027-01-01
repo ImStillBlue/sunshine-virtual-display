@@ -1,6 +1,6 @@
 # 🌒 Sunveil
 
-**On-demand headless virtual display for [Sunshine](https://github.com/LizardByte/Sunshine) on CachyOS (KDE Plasma 6 / Wayland / NVIDIA).**
+**On-demand headless virtual display for [Sunshine](https://github.com/SunshineStream/Sunshine) on CachyOS (KDE Plasma 6 / Wayland / NVIDIA).**
 
 Stream your PC with [Moonlight](https://moonlight-stream.org/) / Artemis at your
 **client's native resolution** — phone, tablet, laptop, TV — with the host's
@@ -40,7 +40,7 @@ running when you're not streaming.
 - **[Apollo](https://github.com/ClassicOldSong/Apollo)'s** virtual display is
   **Windows-only** (it relies on SudoVDA). On Linux it can't create a virtual
   display. Sunveil fills that gap for CachyOS.
-- **[Hermes](https://github.com/MrOz59/Hermes)** (an Apollo-for-Linux fork) is a
+- **[Hermes](https://github.com/Open-Pantheon/Hermes)** (an Apollo-for-Linux fork) is a
   great heavier alternative if you want a purpose-built host; Sunveil instead
   enhances the Sunshine you already run, in ~15 minutes, with stock packages.
 
@@ -230,16 +230,16 @@ The game-streaming ecosystem Sunveil plugs into:
 
 | Project | What it is |
 |---|---|
-| **[Sunshine](https://github.com/LizardByte/Sunshine)** | The self-hosted stream host Sunveil enhances. |
+| **[Sunshine](https://github.com/SunshineStream/Sunshine)** | The self-hosted stream host Sunveil enhances. |
 | **[Moonlight](https://moonlight-stream.org/)** ([GitHub](https://github.com/moonlight-stream)) | The original open-source streaming client, for basically every platform. |
 | **[Apollo](https://github.com/ClassicOldSong/Apollo)** | A Sunshine fork with a **built-in** virtual display — but **Windows-only** (SudoVDA). The inspiration for doing this on Linux. |
 | **[Artemis](https://github.com/ClassicOldSong/moonlight-android)** | Apollo's companion Android client (a moonlight-android fork). Works great as the client for a Sunveil host. |
-| **[Hermes](https://github.com/MrOz59/Hermes)** | An Apollo-for-Linux host fork with its own virtual-display driver — a heavier alternative if you'd rather replace Sunshine than enhance it. |
+| **[Hermes](https://github.com/Open-Pantheon/Hermes)** | An Apollo-for-Linux host fork with its own virtual-display driver — a heavier alternative if you'd rather replace Sunshine than enhance it. |
 | **[krfb](https://invent.kde.org/network/krfb)** | KDE app that ships `krfb-virtualmonitor`, the tool that actually creates the virtual display. |
 
 ## Credits & license
 
-Built on the shoulders of [Sunshine](https://github.com/LizardByte/Sunshine),
+Built on the shoulders of [Sunshine](https://github.com/SunshineStream/Sunshine),
 KDE's [`krfb-virtualmonitor`](https://invent.kde.org/network/krfb), and
 `kscreen-doctor`. The virtual-monitor approach was inspired by community
 write-ups on running Sunshine headless on Plasma 6 Wayland, and by
